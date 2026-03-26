@@ -94,3 +94,30 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+
+### `artifacts/sams-voting` (`@workspace/sams-voting`)
+
+SAMS Hospital Voting System — React + Vite SPA served at `/`. Key features:
+
+- **Voter Portal** (`/`) — citizens look up by numeric ID (1–9999), then cast votes in the active election
+- **Admin Portal** (`/admin`) — password-protected (default: `Helloworld`); manage events, candidates, citizens (CSV upload or manual), view live results with bar chart, export PDF/Excel, reset votes
+- **Multi-vote UI** — when an event's `max_votes_per_citizen = 1`, voters see radio buttons; when ≥ 2, they see a checkbox+counter interface that allows voting the same candidate multiple times
+- **Citizen ID validation** — enforced 1–9999 numeric range on both frontend and backend
+
+Pages: `VoterHome.tsx`, `AdminLogin.tsx`, `AdminDashboard.tsx`
+Hooks: `use-voting.ts`, `use-admin.ts`
+Types: `types/api.ts`
+Packages: recharts, framer-motion, papaparse, jspdf, jspdf-autotable, xlsx, sonner, wouter
+
+### `lib/api-zod` — Manual Schemas
+
+Beyond the OpenAPI-generated schemas, `lib/api-zod/src/schemas.ts` contains hand-written Zod schemas used by API routes:
+`CreateEventBody`, `UpdateEventBody`, `CreateCandidateBody`, `CastVoteBody`, `CheckVoteQueryParams`, `LookupCitizenQueryParams`, `UploadCitizensBody`, `AdminLoginBody`
+
+## Database Schema
+
+Tables:
+- `citizens` — `id`, `citizen_id` (unique, string 1–9999), `name`
+- `events` — `id`, `title`, `description`, `is_active`, `max_votes_per_citizen` (integer, default 1)
+- `candidates` — `id`, `event_id`, `name`
+- `votes` — `id`, `citizen_id`, `event_id`, `candidate_id` (no unique constraint — multiple votes per citizen allowed up to `max_votes_per_citizen`)

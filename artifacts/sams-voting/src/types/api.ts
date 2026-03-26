@@ -27,6 +27,7 @@ export interface VoteCheckResponse {
   votes_cast: number;
   max_votes: number;
   candidate_id?: string | null;
+  voted_candidate_ids?: string[];
 }
 
 export interface CandidateResult {

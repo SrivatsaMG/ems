@@ -37,6 +37,16 @@ router.post("/votes", async (req, res) => {
     return;
   }
 
+  const duplicateCheck = await pool.query(
+    'SELECT id FROM votes WHERE citizen_id = $1 AND event_id = $2 AND candidate_id = $3',
+    [citizen_id, event_id, candidate_id]
+  );
+
+  if (duplicateCheck.rows.length > 0) {
+    res.status(409).json({ error: "You have already voted for this candidate" });
+    return;
+  }
+
   await pool.query(
     'INSERT INTO votes (id, citizen_id, event_id, candidate_id) VALUES (gen_random_uuid(), $1, $2, $3)',
     [citizen_id, event_id, candidate_id]
@@ -68,11 +78,19 @@ router.get("/votes/check", async (req, res) => {
 
   const maxVotes: number = eventResult.rows.length > 0 ? eventResult.rows[0].max_votes_per_citizen : 1;
 
+  const votedCandidatesResult = await pool.query(
+    'SELECT candidate_id FROM votes WHERE citizen_id = $1 AND event_id = $2',
+    [citizen_id, event_id]
+  );
+
+  const votedCandidateIds: string[] = votedCandidatesResult.rows.map((r: { candidate_id: string }) => r.candidate_id);
+
   res.json({
     has_voted: votesCast >= maxVotes,
     votes_cast: votesCast,
     max_votes: maxVotes,
-    candidate_id: null,
+    voted_candidate_ids: votedCandidateIds,
+    candidate_id: votesCast === 1 ? votedCandidateIds[0] ?? null : null,
   });
 });
 
